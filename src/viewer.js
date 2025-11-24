@@ -1,0 +1,115 @@
+// @ts-ignore - Cesium is loaded via script tag in HTML
+const Cesium = window.Cesium;
+
+// Configure Cesium base URL for assets
+window.CESIUM_BASE_URL = '/node_modules/cesium/Build/Cesium/';
+
+// Set Cesium Ion access token (using default public token for development)
+Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlYWE1OWUxNy1mMWZiLTQzYjYtYTQ0OS1kMWFjYmFkNjc5YzciLCJpZCI6NTc3MzMsImlhdCI6MTYyNzg0NTE4Mn0.XcKpgANiY19MC4bdFUXMVEBToBmqS8kuYpUlxJHYZxk';
+
+async function initViewer() {
+  const loadingElement = document.getElementById('loading');
+  
+  try {
+    if (loadingElement) {
+      loadingElement.classList.add('show');
+    }
+    
+    // Initialize the Cesium Viewer
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      terrainProvider: undefined, // No terrain needed for local 3D tiles
+      baseLayerPicker: false,
+      geocoder: false,
+      homeButton: true,
+      sceneModePicker: true,
+      navigationHelpButton: true,
+      animation: false,
+      timeline: false,
+      fullscreenButton: true,
+      infoBox: true,
+      selectionIndicator: true,
+    });
+    
+    // Set scene options - disable globe for better view of local tiles
+    viewer.scene.globe.show = false;
+    viewer.scene.skyAtmosphere.show = false;
+    viewer.scene.skyBox.show = false; // Hide space background
+    viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#e8f4f8'); // Light blue-grey background
+    
+    // Improve rendering quality
+    viewer.scene.fog.enabled = false;
+    viewer.scene.fxaa = true; // Enable anti-aliasing for sharper edges
+    viewer.resolutionScale = window.devicePixelRatio || 1.0; // Use device pixel ratio for sharp rendering
+    viewer.scene.msaaSamples = 4; // Multi-sampling for better quality
+    
+    console.log('📦 Loading 3D Tileset from /tileset.json...');
+    
+    // Load the local 3D Tileset with maximum quality settings
+    const tileset = await Cesium.Cesium3DTileset.fromUrl('/tileset.json', {
+      debugShowBoundingVolume: false,
+      debugShowContentBoundingVolume: false,
+      debugShowGeometricError: false,
+      maximumScreenSpaceError: 2, // Much lower for maximum sharpness (1-4 is very high quality)
+      skipLevelOfDetail: false,
+      preferLeaves: true, // Load high-detail tiles sooner
+      dynamicScreenSpaceError: true, // Adjust quality based on movement
+      dynamicScreenSpaceErrorFactor: 4.0,
+    });
+    
+    // Add tileset to the scene
+    viewer.scene.primitives.add(tileset);
+    
+    console.log('✅ 3D Tileset loaded successfully');
+    console.log('📊 Tileset bounds:', tileset.boundingSphere);
+    
+    // Zoom to the tileset with appropriate camera angle - much closer view
+    await viewer.zoomTo(
+      tileset,
+      new Cesium.HeadingPitchRange(
+        0.0,                                    // heading (0 = north)
+        Cesium.Math.toRadians(-30),            // pitch (looking down at 30°)
+        Math.max(tileset.boundingSphere.radius * 0.5, 100)  // Much closer distance
+      )
+    );
+    
+    console.log('🎥 Camera positioned to view tileset');
+    
+    // Optional: Log tile loading progress
+    let tilesLoaded = 0;
+    tileset.tileLoad.addEventListener((tile) => {
+      tilesLoaded++;
+      if (tilesLoaded % 10 === 0) {
+        console.log(`📥 Loaded ${tilesLoaded} tiles`);
+      }
+    });
+    
+    // Optional: Handle tile load errors
+    tileset.tileFailed.addEventListener((error) => {
+      console.error('❌ Tile load failed:', error);
+    });
+    
+    // Hide loading indicator
+    if (loadingElement) {
+      setTimeout(() => {
+        loadingElement.classList.remove('show');
+      }, 1000);
+    }
+    
+  } catch (error) {
+    console.error('❌ Error initializing viewer:', error);
+    
+    if (loadingElement) {
+      loadingElement.textContent = `Error: ${error.message}`;
+      loadingElement.style.background = 'rgba(200, 0, 0, 0.9)';
+    }
+    
+    throw error;
+  }
+}
+
+// Initialize viewer when page loads
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initViewer);
+} else {
+  initViewer();
+}
