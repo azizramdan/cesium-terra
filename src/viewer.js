@@ -4,8 +4,8 @@ const Cesium = window.Cesium;
 // Configure Cesium base URL for assets
 window.CESIUM_BASE_URL = '/node_modules/cesium/Build/Cesium/';
 
-// Set Cesium Ion access token (using default public token for development)
-// Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlYWE1OWUxNy1mMWZiLTQzYjYtYTQ0OS1kMWFjYmFkNjc5YzciLCJpZCI6NTc3MzMsImlhdCI6MTYyNzg0NTE4Mn0.XcKpgANiY19MC4bdFUXMVEBToBmqS8kuYpUlxJHYZxk';
+// Disable Ion - work completely offline without api.cesium.com
+Cesium.Ion.defaultAccessToken = undefined;
 
 async function initViewer() {
   const loadingElement = document.getElementById('loading');
@@ -15,8 +15,9 @@ async function initViewer() {
       loadingElement.classList.add('show');
     }
     
-    // Initialize the Cesium Viewer
+    // Initialize the Cesium Viewer - completely offline, no api.cesium.com
     const viewer = new Cesium.Viewer('cesiumContainer', {
+      imageryProvider: false, // Disable all imagery - no external requests
       terrainProvider: undefined, // No terrain needed for local 3D tiles
       baseLayerPicker: false,
       geocoder: false,
@@ -42,10 +43,25 @@ async function initViewer() {
     viewer.resolutionScale = window.devicePixelRatio || 1.0; // Use device pixel ratio for sharp rendering
     viewer.scene.msaaSamples = 4; // Multi-sampling for better quality
     
-    console.log('📦 Loading 3D Tileset from /tileset.json...');
+    console.log('📦 Loading 3D Tileset...');
     
-    // Load the local 3D Tileset with maximum quality settings
-    const tileset = await Cesium.Cesium3DTileset.fromUrl('/tileset.json', {
+    // Configure tileset URL - can be local or S3
+    // Option 1: Local files (current setup)
+    const tilesetUrl = '/tileset.json';
+    
+    // Option 2: S3 public bucket
+    // const tilesetUrl = 'https://your-bucket.s3.amazonaws.com/path/to/tileset.json';
+    
+    // Option 3: S3 with CloudFront CDN
+    // const tilesetUrl = 'https://your-cloudfront-domain.cloudfront.net/tileset.json';
+    
+    // Option 4: S3 with signed URLs (for private buckets)
+    // const tilesetUrl = 'https://your-bucket.s3.amazonaws.com/tileset.json?X-Amz-Algorithm=...';
+    
+    console.log(`📦 Loading from: ${tilesetUrl}`);
+    
+    // Load the 3D Tileset with maximum quality settings
+    const tileset = await Cesium.Cesium3DTileset.fromUrl(tilesetUrl, {
       debugShowBoundingVolume: false,
       debugShowContentBoundingVolume: false,
       debugShowGeometricError: false,
