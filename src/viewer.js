@@ -45,23 +45,41 @@ async function initViewer() {
     
     console.log('📦 Loading 3D Tileset...');
     
-    // Configure tileset URL - can be local or S3
-    // Option 1: Local files (current setup)
-    const tilesetUrl = '/tileset.json';
+    // Override Cesium.Resource._makeRequest to intercept at a lower level
+    const originalMakeRequest = Cesium.Resource.prototype._makeRequest;
+    Cesium.Resource.prototype._makeRequest = async function(options) {
+      let url = this.url;
+      
+      // Check if this is a tileset or b3dm file (not from node_modules)
+      if ((url.includes('.json') || url.includes('.b3dm')) && !url.includes('node_modules') && !url.includes('token=')) {
+        const urlObj = new URL(url, window.location.origin);
+        let path = urlObj.pathname;
+        
+        console.log(`🔑 Getting signed URL for: ${path}`);
+        
+        try {
+          // Get signed URL from server
+          const response = await window.fetch(`/assets?path=${encodeURIComponent(path)}`);
+          const data = await response.json();
+          
+          if (data.url) {
+            console.log(`✅ Got signed URL for: ${path}`);
+            // Update this resource's URL to the signed one
+            this.url = data.url;
+          }
+        } catch (error) {
+          console.error(`❌ Failed to get signed URL for ${path}:`, error);
+        }
+      }
+      
+      // Call the original method with potentially updated URL
+      return originalMakeRequest.call(this, options);
+    };
     
-    // Option 2: S3 public bucket
-    // const tilesetUrl = 'https://your-bucket.s3.amazonaws.com/path/to/tileset.json';
+    console.log(`📦 Loading tileset with request interceptor...`);
     
-    // Option 3: S3 with CloudFront CDN
-    // const tilesetUrl = 'https://your-cloudfront-domain.cloudfront.net/tileset.json';
-    
-    // Option 4: S3 with signed URLs (for private buckets)
-    // const tilesetUrl = 'https://your-bucket.s3.amazonaws.com/tileset.json?X-Amz-Algorithm=...';
-    
-    console.log(`📦 Loading from: ${tilesetUrl}`);
-    
-    // Load the 3D Tileset with maximum quality settings
-    const tileset = await Cesium.Cesium3DTileset.fromUrl(tilesetUrl, {
+    // Load the 3D Tileset - all requests will now be intercepted
+    const tileset = await Cesium.Cesium3DTileset.fromUrl('/tileset.json', {
       debugShowBoundingVolume: false,
       debugShowContentBoundingVolume: false,
       debugShowGeometricError: false,
