@@ -5,7 +5,7 @@ const Cesium = window.Cesium;
 window.CESIUM_BASE_URL = '/node_modules/cesium/Build/Cesium/';
 
 // Set Cesium Ion access token (using default public token for development)
-Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlYWE1OWUxNy1mMWZiLTQzYjYtYTQ0OS1kMWFjYmFkNjc5YzciLCJpZCI6NTc3MzMsImlhdCI6MTYyNzg0NTE4Mn0.XcKpgANiY19MC4bdFUXMVEBToBmqS8kuYpUlxJHYZxk';
+// Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlYWE1OWUxNy1mMWZiLTQzYjYtYTQ0OS1kMWFjYmFkNjc5YzciLCJpZCI6NTc3MzMsImlhdCI6MTYyNzg0NTE4Mn0.XcKpgANiY19MC4bdFUXMVEBToBmqS8kuYpUlxJHYZxk';
 
 async function initViewer() {
   const loadingElement = document.getElementById('loading');
@@ -34,7 +34,7 @@ async function initViewer() {
     viewer.scene.globe.show = false;
     viewer.scene.skyAtmosphere.show = false;
     viewer.scene.skyBox.show = false; // Hide space background
-    viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#e8f4f8'); // Light blue-grey background
+    viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#1a1a1a'); // Dark background
     
     // Improve rendering quality
     viewer.scene.fog.enabled = false;
@@ -73,6 +73,36 @@ async function initViewer() {
     );
     
     console.log('🎥 Camera positioned to view tileset');
+    
+    // Override home button to return to tileset view
+    viewer.homeButton.viewModel.command.beforeExecute.addEventListener((e) => {
+      e.cancel = true; // Cancel default home action
+      viewer.zoomTo(
+        tileset,
+        new Cesium.HeadingPitchRange(
+          0.0,
+          Cesium.Math.toRadians(-30),
+          Math.max(tileset.boundingSphere.radius * 0.5, 100)
+        )
+      );
+    });
+    
+    // Handle scene mode changes to keep tileset in view
+    viewer.scene.morphComplete.addEventListener(() => {
+      // Force scene update and re-zoom to tileset after mode change
+      viewer.scene.requestRender();
+      tileset.show = false;
+      tileset.show = true;
+      
+      viewer.flyTo(tileset, {
+        duration: 0.5,
+        offset: new Cesium.HeadingPitchRange(
+          0.0,
+          Cesium.Math.toRadians(-30),
+          Math.max(tileset.boundingSphere.radius * 0.5, 100)
+        )
+      });
+    });
     
     // Optional: Log tile loading progress
     let tilesLoaded = 0;
