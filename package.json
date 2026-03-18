@@ -8,9 +8,9 @@
     "@types/cesium": "^1.70.4"
   },
   "peerDependencies": {
-    "typescript": "^5"
+    "typescript": "^5.9.3"
   },
   "dependencies": {
-    "cesium": "^1.135.0"
+    "cesium": "^1.139.1"
   }
 }
