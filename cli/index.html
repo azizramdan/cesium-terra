@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cesium CLI Renderer</title>
+  <link rel="stylesheet" href="/node_modules/cesium/Build/Cesium/Widgets/widgets.css">
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+
+    #cliContainer {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="cliContainer"></div>
+  <script src="/node_modules/cesium/Build/Cesium/Cesium.js"></script>
+  <script type="module" src="/cli/viewer.js"></script>
+</body>
+</html>

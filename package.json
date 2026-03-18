@@ -11,6 +11,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "cesium": "^1.139.1"
+    "cesium": "^1.139.1",
+    "puppeteer": "^24.6.0"
   }
 }
