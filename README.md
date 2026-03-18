@@ -43,6 +43,21 @@ bun run index.ts
 
 The viewer will be available at **http://localhost:3000**
 
+### Export Full-Extent 2D PNG
+
+The viewer now supports exporting the tileset as a full-extent 2D image (not just the visible viewport crop).
+
+- Use the `Export 2D PNG` button in the top-left toolbar.
+- Or trigger auto-export with URL query params:
+
+```text
+http://localhost:3000/?export=1&width=4096&height=4096&filename=terrain-2d.png
+```
+
+Notes:
+- Export temporarily morphs the scene to 2D and frames the full tileset bounds.
+- Output resolution is controlled by `width` and `height`.
+
 The server will:
 - Serve the HTML viewer interface
 - Provide access to CesiumJS assets
