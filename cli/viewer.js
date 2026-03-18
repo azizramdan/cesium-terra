@@ -21,6 +21,28 @@ function rectangleFromBoundingSphere(boundingSphere, padding = 1.15) {
   );
 }
 
+function rectangleFromRegion(region, padding = 1.05) {
+  const west = region[0];
+  const south = region[1];
+  const east = region[2];
+  const north = region[3];
+
+  const cx = (west + east) * 0.5;
+  const cy = (south + north) * 0.5;
+  const halfW = Math.max((east - west) * 0.5 * padding, 1e-8);
+  const halfH = Math.max((north - south) * 0.5 * padding, 1e-8);
+
+  return new Cesium.Rectangle(cx - halfW, cy - halfH, cx + halfW, cy + halfH);
+}
+
+function rectangleFromTileset(tileset, padding = 1.05) {
+  const region = tileset?.root?.boundingVolume?.region;
+  if (Array.isArray(region) && region.length >= 4) {
+    return rectangleFromRegion(region, padding);
+  }
+  return rectangleFromBoundingSphere(tileset.boundingSphere, padding);
+}
+
 function waitForMorphComplete(scene, timeoutMs = 4000) {
   return new Promise((resolve) => {
     let done = false;
@@ -116,13 +138,14 @@ viewer.scene.fog.enabled = false;
 viewer.scene.fxaa = true;
 viewer.scene.msaaSamples = 4;
 viewer.resolutionScale = 1.0;
+viewer.cesiumWidget.creditContainer.style.display = 'none';
 
 window.runCliRender = async (options = {}) => {
   const {
     tileset,
     width = 4096,
     height = 4096,
-    padding = 1.15,
+    padding = 1.03,
     maxSSE = 0.5,
   } = options;
 
@@ -154,7 +177,7 @@ window.runCliRender = async (options = {}) => {
   await switchSceneMode(viewer.scene, Cesium.SceneMode.SCENE2D);
   await waitForTilesToSettle(viewer, loadedTileset, 15000);
 
-  const rectangle = rectangleFromBoundingSphere(loadedTileset.boundingSphere, padding);
+  const rectangle = rectangleFromTileset(loadedTileset, padding);
   const rectWidth = rectangle.east - rectangle.west;
   const rectHeight = rectangle.north - rectangle.south;
   const aspectRatio = rectWidth / rectHeight;

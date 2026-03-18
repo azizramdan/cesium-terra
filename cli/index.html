@@ -18,11 +18,19 @@
       width: 100%;
       height: 100%;
     }
+
+    /* Hide Cesium credit watermark in CLI-rendered image output */
+    .cesium-widget-credits {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
   </style>
 </head>
 <body>
   <div id="cliContainer"></div>
   <script src="/node_modules/cesium/Build/Cesium/Cesium.js"></script>
-  <script type="module" src="/cli/viewer.js"></script>
+  <script type="module" src="/viewer.js"></script>
 </body>
 </html>
