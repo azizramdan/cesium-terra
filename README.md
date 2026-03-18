@@ -43,6 +43,18 @@ bun run index.ts
 
 The viewer will be available at **http://localhost:3000**
 
+### Load Different Tilesets
+
+Pass the `tileset` URL parameter to load alternative datasets (no code changes needed):
+
+```text
+http://localhost:3000/?tileset=/tileset.json
+http://localhost:3000/?tileset=/input/20260318_terra_b3dms/tileset.json
+http://localhost:3000/?tileset=https://your-bucket.s3.amazonaws.com/path/to/tileset.json
+```
+
+The default is `/tileset.json`. The export function automatically adapts to any tileset's dimensions and aspect ratio.
+
 ### Export Full-Extent 2D PNG
 
 The viewer now supports exporting the tileset as a full-extent 2D image (not just the visible viewport crop).

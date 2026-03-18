@@ -268,18 +268,23 @@ async function initViewer() {
     
     console.log('📦 Loading 3D Tileset...');
     
-    // Configure tileset URL - can be local or S3
-    // Option 1: Local files (current setup)
-    const tilesetUrl = '/tileset.json';
+    // Support dynamic tileset selection via URL query parameter
+    const urlParams = new URL(window.location.href);
+    const tilesetUrl = urlParams.searchParams.get('tileset') || '/tileset.json';
     
+    // Tileset URL options:
+    // Option 1: Local files (default)
+    //   ?tileset=/tileset.json
+    //   ?tileset=/input/20260318_terra_b3dms/tileset.json
+    //
     // Option 2: S3 public bucket
-    // const tilesetUrl = 'https://your-bucket.s3.amazonaws.com/path/to/tileset.json';
-    
+    //   ?tileset=https://your-bucket.s3.amazonaws.com/path/to/tileset.json
+    //
     // Option 3: S3 with CloudFront CDN
-    // const tilesetUrl = 'https://your-cloudfront-domain.cloudfront.net/tileset.json';
-    
+    //   ?tileset=https://your-cloudfront-domain.cloudfront.net/tileset.json
+    //
     // Option 4: S3 with signed URLs (for private buckets)
-    // const tilesetUrl = 'https://your-bucket.s3.amazonaws.com/tileset.json?X-Amz-Algorithm=...';
+    //   ?tileset=https://your-bucket.s3.amazonaws.com/tileset.json?X-Amz-Algorithm=...
     
     console.log(`📦 Loading from: ${tilesetUrl}`);
     
