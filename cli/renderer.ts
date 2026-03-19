@@ -11,13 +11,41 @@ const DEFAULT_OUTPUT_DIR = join(import.meta.dir, "output");
 const DEFAULT_SERVER_PORT = 3000;
 
 export type RenderOptions = {
+  /**
+   * Target render width before cropping.
+   * Higher values increase detail and render time.
+   */
   width?: number;
+  /**
+   * Fallback render height.
+   * Final render height can be adjusted by tileset aspect ratio.
+   */
   height?: number;
+  /**
+   * Framing scale for map bounds.
+   * 1.0 is tight, >1.0 adds extra space around the map.
+   */
   padding?: number;
+  /**
+   * Cesium maximum screen-space error.
+   * Lower values produce higher detail but slower renders.
+   */
   maxSSE?: number;
+  /**
+   * If true, crop uniform background from output image.
+   */
   cropBackground?: boolean;
+  /**
+   * Margin ratio added back after cropping (0.08 = ~8% per side).
+   */
   cropMarginRatio?: number;
+  /**
+   * Background RGB used by crop detection.
+   */
   backgroundColor?: [number, number, number];
+  /**
+   * Allowed color difference for background detection during crop.
+   */
   backgroundTolerance?: number;
 };
 
