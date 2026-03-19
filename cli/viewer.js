@@ -163,7 +163,6 @@ window.runCliRender = async (options = {}) => {
 
   viewer.scene.primitives.removeAll();
   viewer.scene.primitives.add(loadedTileset);
-  console.log(`Loaded tileset: ${tileset}`);
 
   await viewer.zoomTo(
     loadedTileset,
@@ -202,8 +201,6 @@ window.runCliRender = async (options = {}) => {
   await sleep(200);
   viewer.scene.requestRender();
   await waitForPostRenderFrames(viewer, 4);
-
-  console.log(`Render complete. size=${width}x${adjustedHeight}`);
 
   return {
     width,

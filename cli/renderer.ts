@@ -63,7 +63,6 @@ export type ThumbnailResult = {
 export type ThumbnailRendererConfig = {
   outputDir?: string;
   serverPort?: number;
-  logViewerConsole?: boolean;
 };
 
 function sanitizeBaseName(name: string): string {
@@ -177,7 +176,6 @@ function cropPngBackground(
 export class ThumbnailRenderer {
   private outputDir: string;
   private serverPort: number;
-  private logViewerConsole: boolean;
   private server?: ReturnType<typeof startServer>;
   private browser?: Awaited<ReturnType<typeof puppeteer.launch>>;
   private page?: Awaited<ReturnType<Awaited<ReturnType<typeof puppeteer.launch>>["newPage"]>>;
@@ -187,7 +185,6 @@ export class ThumbnailRenderer {
   constructor(config: ThumbnailRendererConfig = {}) {
     this.outputDir = config.outputDir || DEFAULT_OUTPUT_DIR;
     this.serverPort = config.serverPort || DEFAULT_SERVER_PORT;
-    this.logViewerConsole = config.logViewerConsole !== false;
   }
 
   private async runExclusive<T>(task: () => Promise<T>): Promise<T> {
@@ -221,15 +218,10 @@ export class ThumbnailRenderer {
     });
 
     this.page = await this.browser.newPage();
-    if (this.logViewerConsole) {
-      this.page.on("console", (msg: { text: () => string }) => {
-        console.log(`[viewer] ${msg.text()}`);
-      });
-      this.page.on("pageerror", (err: unknown) => {
-        const message = err instanceof Error ? err.message : String(err);
-        console.log(`[viewer-pageerror] ${message}`);
-      });
-    }
+    this.page.on("pageerror", (err: unknown) => {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[viewer-pageerror] ${message}`);
+    });
 
     const viewerUrl = new URL(`http://localhost:${this.serverPort}/index.html`);
     await this.page.goto(viewerUrl.toString(), {

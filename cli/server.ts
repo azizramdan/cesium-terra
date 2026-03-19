@@ -56,7 +56,7 @@ async function findFile(pathname: string): Promise<string | null> {
 }
 
 export function startServer() {
-  const server = Bun.serve({
+  return Bun.serve({
     port: PORT,
     async fetch(req) {
       const url = new URL(req.url);
@@ -91,9 +91,4 @@ export function startServer() {
       });
     },
   });
-
-  console.log(`🌍 CLI renderer server running at http://localhost:${PORT}`);
-  console.log(`📂 CLI root: ${CLI_ROOT}`);
-  console.log(`📂 Repo root: ${REPO_ROOT}`);
-  return server;
 }
